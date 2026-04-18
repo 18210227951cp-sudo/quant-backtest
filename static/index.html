@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>A股策略回测</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  </head>
+  <body class="min-h-screen bg-slate-900 text-slate-100">
+    <div class="sticky top-0 z-10 border-b border-slate-800 bg-slate-950/60 backdrop-blur">
+      <div class="mx-auto flex max-w-screen-2xl items-center justify-between px-6 py-4">
+        <div class="text-lg font-semibold tracking-wide">📈 A股策略回测</div>
+        <div class="text-sm text-slate-300" id="nowTime">--</div>
+      </div>
+    </div>
+
+    <div class="mx-auto flex max-w-screen-2xl gap-6 px-6 py-6">
+      <div class="w-80 shrink-0">
+        <div class="rounded-xl border border-slate-700 bg-slate-800/60 p-4">
+          <div class="mb-4 text-sm font-semibold text-slate-200">回测参数</div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="mb-1 block text-xs text-slate-300">股票代码</label>
+              <input
+                id="symbol"
+                type="text"
+                value="600519.SS"
+                class="w-full rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-sm outline-none focus:border-sky-500"
+              />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="mb-1 block text-xs text-slate-300">开始日期</label>
+                <input
+                  id="startDate"
+                  type="date"
+                  value="2020-01-01"
+                  class="w-full rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-sm outline-none focus:border-sky-500"
+                />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-slate-300">结束日期</label>
+                <input
+                  id="endDate"
+                  type="date"
+                  value="2024-12-31"
+                  class="w-full rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-sm outline-none focus:border-sky-500"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="mb-1 block text-xs text-slate-300">短期均线</label>
+                <input
+                  id="shortWindow"
+                  type="number"
+                  min="2"
+                  max="50"
+                  value="5"
+                  class="w-full rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-sm outline-none focus:border-sky-500"
+                />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs text-slate-300">长期均线</label>
+                <input
+                  id="longWindow"
+                  type="number"
+                  min="10"
+                  max="200"
+                  value="20"
+                  class="w-full rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-sm outline-none focus:border-sky-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="mb-1 block text-xs text-slate-300">初始资金</label>
+              <input
+                id="initialCapital"
+                type="number"
+                min="10000"
+                value="100000"
+                class="w-full rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-sm outline-none focus:border-sky-500"
+              />
+            </div>
+
+            <div>
+              <div class="mb-2 text-xs text-slate-300">常用股票</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  class="rounded-lg border border-slate-700 bg-slate-900/50 px-3 py-2 text-left text-xs hover:border-sky-500"
+                  data-symbol="600519.SS"
+                >
+                  贵州茅台<br /><span class="text-slate-400">600519.SS</span>
+                </button>
+                <button
+                  type="button"
+                  class="rounded-lg border border-slate-700 bg-slate-900/50 px-3 py-2 text-left text-xs hover:border-sky-500"
+                  data-symbol="300750.SZ"
+                >
+                  宁德时代<br /><span class="text-slate-400">300750.SZ</span>
+                </button>
+                <button
+                  type="button"
+                  class="rounded-lg border border-slate-700 bg-slate-900/50 px-3 py-2 text-left text-xs hover:border-sky-500"
+                  data-symbol="600036.SS"
+                >
+                  招商银行<br /><span class="text-slate-400">600036.SS</span>
+                </button>
+                <button
+                  type="button"
+                  class="rounded-lg border border-slate-700 bg-slate-900/50 px-3 py-2 text-left text-xs hover:border-sky-500"
+                  data-symbol="002594.SZ"
+                >
+                  比亚迪<br /><span class="text-slate-400">002594.SZ</span>
+                </button>
+              </div>
+            </div>
+
+            <button
+              id="runBtn"
+              type="button"
+              class="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-2 text-sm font-semibold text-white hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <span id="runBtnIcon" class="hidden">
+                <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path
+                    class="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                  ></path>
+                </svg>
+              </span>
+              <span id="runBtnText">开始回测</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="min-w-0 flex-1 space-y-6">
+        <div id="errorBox" class="hidden rounded-xl border border-red-700 bg-red-900/30 px-4 py-3 text-sm text-red-200"></div>
+
+        <div class="flex items-center justify-between">
+          <div class="text-sm font-semibold text-slate-200">回测结果</div>
+          <div class="text-xs text-slate-400">完成时间：<span id="lastUpdated">--</span></div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <div class="rounded-xl border border-slate-700 bg-slate-800/60 p-4">
+            <div class="text-xs text-slate-400">总收益率</div>
+            <div id="statTotalReturn" class="mt-2 text-2xl font-semibold">--</div>
+          </div>
+          <div class="rounded-xl border border-slate-700 bg-slate-800/60 p-4">
+            <div class="text-xs text-slate-400">年化收益率</div>
+            <div id="statAnnualReturn" class="mt-2 text-2xl font-semibold">--</div>
+          </div>
+          <div class="rounded-xl border border-slate-700 bg-slate-800/60 p-4">
+            <div class="text-xs text-slate-400">最大回撤</div>
+            <div id="statMaxDrawdown" class="mt-2 text-2xl font-semibold text-red-400">--</div>
+          </div>
+          <div class="rounded-xl border border-slate-700 bg-slate-800/60 p-4">
+            <div class="text-xs text-slate-400">夏普比率</div>
+            <div id="statSharpe" class="mt-2 text-2xl font-semibold">--</div>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-slate-700 bg-slate-800/60 p-4">
+          <div class="mb-3 text-sm font-semibold text-slate-200">策略净值曲线对比</div>
+          <div id="chart" class="h-[400px] w-full"></div>
+        </div>
+
+        <div class="rounded-xl border border-slate-700 bg-slate-800/60 p-4">
+          <div class="mb-3 text-sm font-semibold text-slate-200">交易记录</div>
+          <div class="max-h-[520px] overflow-y-auto rounded-lg border border-slate-700">
+            <table class="w-full text-left text-sm">
+              <thead class="sticky top-0 bg-slate-900/90 text-xs text-slate-300 backdrop-blur">
+                <tr>
+                  <th class="px-3 py-2">序号</th>
+                  <th class="px-3 py-2">日期</th>
+                  <th class="px-3 py-2">操作</th>
+                  <th class="px-3 py-2">成交价</th>
+                  <th class="px-3 py-2">股数</th>
+                  <th class="px-3 py-2">成交额</th>
+                </tr>
+              </thead>
+              <tbody id="tradesBody" class="divide-y divide-slate-700"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const els = {
+        nowTime: document.getElementById("nowTime"),
+        symbol: document.getElementById("symbol"),
+        startDate: document.getElementById("startDate"),
+        endDate: document.getElementById("endDate"),
+        shortWindow: document.getElementById("shortWindow"),
+        longWindow: document.getElementById("longWindow"),
+        initialCapital: document.getElementById("initialCapital"),
+        runBtn: document.getElementById("runBtn"),
+        runBtnIcon: document.getElementById("runBtnIcon"),
+        runBtnText: document.getElementById("runBtnText"),
+        errorBox: document.getElementById("errorBox"),
+        lastUpdated: document.getElementById("lastUpdated"),
+        statTotalReturn: document.getElementById("statTotalReturn"),
+        statAnnualReturn: document.getElementById("statAnnualReturn"),
+        statMaxDrawdown: document.getElementById("statMaxDrawdown"),
+        statSharpe: document.getElementById("statSharpe"),
+        tradesBody: document.getElementById("tradesBody"),
+        chart: document.getElementById("chart"),
+      };
+
+      const numFmt = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 2 });
+      const intFmt = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 0 });
+
+      function pad2(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function formatDateTime(dt) {
+        const y = dt.getFullYear();
+        const m = pad2(dt.getMonth() + 1);
+        const d = pad2(dt.getDate());
+        const hh = pad2(dt.getHours());
+        const mm = pad2(dt.getMinutes());
+        const ss = pad2(dt.getSeconds());
+        return `${y}-${m}-${d} ${hh}:${mm}:${ss}`;
+      }
+
+      function setNowTime() {
+        els.nowTime.textContent = formatDateTime(new Date());
+      }
+
+      function showError(msg) {
+        els.errorBox.textContent = msg;
+        els.errorBox.classList.remove("hidden");
+      }
+
+      function hideError() {
+        els.errorBox.classList.add("hidden");
+        els.errorBox.textContent = "";
+      }
+
+      function setLoading(loading) {
+        const inputs = [
+          els.symbol,
+          els.startDate,
+          els.endDate,
+          els.shortWindow,
+          els.longWindow,
+          els.initialCapital,
+          ...document.querySelectorAll("button[data-symbol]"),
+        ];
+        inputs.forEach((el) => (el.disabled = loading));
+        els.runBtn.disabled = loading;
+        els.runBtnIcon.classList.toggle("hidden", !loading);
+        els.runBtnText.textContent = loading ? "⏳ 计算中..." : "开始回测";
+      }
+
+      function colorizeReturn(el, value) {
+        el.classList.remove("text-green-400", "text-red-400", "text-slate-100");
+        if (value > 0) el.classList.add("text-green-400");
+        else if (value < 0) el.classList.add("text-red-400");
+        else el.classList.add("text-slate-100");
+      }
+
+      function renderStats(stats) {
+        const total = Number(stats.total_return ?? 0);
+        const annual = Number(stats.annual_return ?? 0);
+        const mdd = Number(stats.max_drawdown ?? 0);
+        const sharpe = Number(stats.sharpe_ratio ?? 0);
+
+        const totalText = `${total >= 0 ? "+" : ""}${numFmt.format(total)}%`;
+        const annualText = `${annual >= 0 ? "+" : ""}${numFmt.format(annual)}%`;
+        const mddText = `${numFmt.format(mdd)}%`;
+        const sharpeText = `${numFmt.format(sharpe)}`;
+
+        els.statTotalReturn.textContent = totalText;
+        els.statAnnualReturn.textContent = annualText;
+        els.statMaxDrawdown.textContent = mddText;
+        els.statSharpe.textContent = sharpeText;
+
+        colorizeReturn(els.statTotalReturn, total);
+        colorizeReturn(els.statAnnualReturn, annual);
+
+        els.statSharpe.classList.remove("text-green-400", "text-red-400", "text-slate-100");
+        if (sharpe > 1) els.statSharpe.classList.add("text-green-400");
+        else if (sharpe < 0) els.statSharpe.classList.add("text-red-400");
+        else els.statSharpe.classList.add("text-slate-100");
+      }
+
+      function renderTrades(trades) {
+        const rows = (trades ?? []).map((t, idx) => {
+          const action = String(t.action || "");
+          const isBuy = action === "BUY";
+          const trClass = isBuy ? "bg-emerald-900/20" : "bg-red-900/20";
+          const actionText = isBuy ? "🟢 买入" : "🔴 卖出";
+          const price = numFmt.format(Number(t.price ?? 0));
+          const shares = intFmt.format(Number(t.shares ?? 0));
+          const value = `${numFmt.format(Number(t.value ?? 0))} 元`;
+          const date = String(t.date ?? "");
+          return `
+            <tr class="${trClass}">
+              <td class="px-3 py-2 text-slate-300">${idx + 1}</td>
+              <td class="px-3 py-2">${date}</td>
+              <td class="px-3 py-2 font-semibold">${actionText}</td>
+              <td class="px-3 py-2">${price}</td>
+              <td class="px-3 py-2">${shares}</td>
+              <td class="px-3 py-2">${value}</td>
+            </tr>
+          `;
+        });
+        els.tradesBody.innerHTML = rows.join("");
+      }
+
+      const chart = echarts.init(els.chart);
+      window.addEventListener("resize", () => chart.resize());
+
+      function renderChart(dates, portfolioValues, benchmarkValues) {
+        const option = {
+          backgroundColor: "transparent",
+          tooltip: { trigger: "axis" },
+          legend: {
+            top: 0,
+            textStyle: { color: "#cbd5e1" },
+            data: ["策略", "基准买入持有"],
+          },
+          grid: { left: 50, right: 30, top: 50, bottom: 60 },
+          xAxis: {
+            type: "category",
+            data: dates,
+            axisLine: { lineStyle: { color: "#334155" } },
+            axisLabel: { color: "#94a3b8" },
+          },
+          yAxis: {
+            type: "value",
+            name: "净值（元）",
+            nameTextStyle: { color: "#94a3b8" },
+            axisLine: { lineStyle: { color: "#334155" } },
+            splitLine: { lineStyle: { color: "rgba(148, 163, 184, 0.12)" } },
+            axisLabel: {
+              color: "#94a3b8",
+              formatter: (v) => numFmt.format(v),
+            },
+          },
+          dataZoom: [
+            { type: "inside", xAxisIndex: 0 },
+            {
+              type: "slider",
+              xAxisIndex: 0,
+              height: 18,
+              bottom: 10,
+              borderColor: "#334155",
+              fillerColor: "rgba(56, 189, 248, 0.15)",
+              handleStyle: { color: "#38bdf8" },
+              textStyle: { color: "#94a3b8" },
+            },
+          ],
+          series: [
+            {
+              name: "策略",
+              type: "line",
+              data: portfolioValues,
+              showSymbol: false,
+              lineStyle: { width: 2, color: "#3b82f6" },
+            },
+            {
+              name: "基准买入持有",
+              type: "line",
+              data: benchmarkValues,
+              showSymbol: false,
+              lineStyle: { width: 2, type: "dashed", color: "#94a3b8" },
+            },
+          ],
+        };
+        chart.setOption(option, true);
+      }
+
+      function readParams() {
+        const symbol = els.symbol.value.trim();
+        const start_date = els.startDate.value;
+        const end_date = els.endDate.value;
+        const short_window = Number(els.shortWindow.value);
+        const long_window = Number(els.longWindow.value);
+        const initial_capital = Number(els.initialCapital.value);
+
+        if (!symbol) throw new Error("请输入股票代码。");
+        if (!start_date || !end_date) throw new Error("请输入开始日期与结束日期。");
+        if (start_date > end_date) throw new Error("日期范围错误：开始日期不能晚于结束日期。");
+        if (!Number.isFinite(short_window) || !Number.isFinite(long_window)) throw new Error("均线周期必须是数字。");
+        if (short_window >= long_window) throw new Error("短期均线必须小于长期均线。");
+        if (!Number.isFinite(initial_capital) || initial_capital <= 0) throw new Error("初始资金必须为正数。");
+
+        return { symbol, start_date, end_date, short_window, long_window, initial_capital };
+      }
+
+      async function runBacktest() {
+        hideError();
+        let payload;
+        try {
+          payload = readParams();
+        } catch (e) {
+          showError(e.message || String(e));
+          return;
+        }
+
+        setLoading(true);
+        try {
+          const resp = await fetch("/api/backtest", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+          let data;
+          const contentType = resp.headers.get("content-type") || "";
+          if (contentType.includes("application/json")) data = await resp.json();
+          else data = { detail: await resp.text() };
+
+          if (!resp.ok) {
+            const msg = data?.detail ? String(data.detail) : "请求失败，请检查参数或网络。";
+            throw new Error(msg);
+          }
+
+          const dates = data.dates || [];
+          const pv = data.portfolio_values || [];
+          const bv = data.benchmark_values || [];
+          if (dates.length !== pv.length || dates.length !== bv.length) {
+            throw new Error("后端返回数据长度不一致：dates 与净值数组长度不匹配。");
+          }
+
+          renderStats(data.stats || {});
+          renderChart(dates, pv, bv);
+          renderTrades(data.trades || []);
+          els.lastUpdated.textContent = formatDateTime(new Date());
+        } catch (e) {
+          showError(e.message || String(e));
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      document.querySelectorAll("button[data-symbol]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          els.symbol.value = btn.getAttribute("data-symbol") || "";
+        });
+      });
+
+      els.runBtn.addEventListener("click", runBacktest);
+
+      setNowTime();
+      setInterval(setNowTime, 1000);
+
+      setTimeout(() => runBacktest(), 0);
+    </script>
+  </body>
+</html>
