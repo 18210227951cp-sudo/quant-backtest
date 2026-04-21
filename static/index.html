@@ -1,465 +1,865 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>A股策略回测</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
-  </head>
-  <body class="min-h-screen bg-slate-900 text-slate-100">
-    <div class="sticky top-0 z-10 border-b border-slate-800 bg-slate-950/60 backdrop-blur">
-      <div class="mx-auto flex max-w-screen-2xl items-center justify-between px-6 py-4">
-        <div class="text-lg font-semibold tracking-wide">📈 A股策略回测</div>
-        <div class="text-sm text-slate-300" id="nowTime">--</div>
-      </div>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>A股策略回测</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen">
+  <div class="max-w-7xl mx-auto p-6">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-2xl font-bold">A股策略回测</h1>
+      <div id="nowTime" class="text-sm text-slate-400"></div>
     </div>
 
-    <div class="mx-auto flex max-w-screen-2xl gap-6 px-6 py-6">
-      <div class="w-80 shrink-0">
-        <div class="rounded-xl border border-slate-700 bg-slate-800/60 p-4">
-          <div class="mb-4 text-sm font-semibold text-slate-200">回测参数</div>
-
-          <div class="space-y-3">
-            <div>
-              <label class="mb-1 block text-xs text-slate-300">股票代码</label>
-              <input
-                id="symbol"
-                type="text"
-                value="600519.SS"
-                class="w-full rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-sm outline-none focus:border-sky-500"
-              />
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="mb-1 block text-xs text-slate-300">开始日期</label>
-                <input
-                  id="startDate"
-                  type="date"
-                  value="2020-01-01"
-                  class="w-full rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-sm outline-none focus:border-sky-500"
-                />
-              </div>
-              <div>
-                <label class="mb-1 block text-xs text-slate-300">结束日期</label>
-                <input
-                  id="endDate"
-                  type="date"
-                  value="2024-12-31"
-                  class="w-full rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-sm outline-none focus:border-sky-500"
-                />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="mb-1 block text-xs text-slate-300">短期均线</label>
-                <input
-                  id="shortWindow"
-                  type="number"
-                  min="2"
-                  max="50"
-                  value="5"
-                  class="w-full rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-sm outline-none focus:border-sky-500"
-                />
-              </div>
-              <div>
-                <label class="mb-1 block text-xs text-slate-300">长期均线</label>
-                <input
-                  id="longWindow"
-                  type="number"
-                  min="10"
-                  max="200"
-                  value="20"
-                  class="w-full rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-sm outline-none focus:border-sky-500"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label class="mb-1 block text-xs text-slate-300">初始资金</label>
-              <input
-                id="initialCapital"
-                type="number"
-                min="10000"
-                value="100000"
-                class="w-full rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-sm outline-none focus:border-sky-500"
-              />
-            </div>
-
-            <div>
-              <div class="mb-2 text-xs text-slate-300">常用股票</div>
-              <div class="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  class="rounded-lg border border-slate-700 bg-slate-900/50 px-3 py-2 text-left text-xs hover:border-sky-500"
-                  data-symbol="600519.SS"
-                >
-                  贵州茅台<br /><span class="text-slate-400">600519.SS</span>
-                </button>
-                <button
-                  type="button"
-                  class="rounded-lg border border-slate-700 bg-slate-900/50 px-3 py-2 text-left text-xs hover:border-sky-500"
-                  data-symbol="300750.SZ"
-                >
-                  宁德时代<br /><span class="text-slate-400">300750.SZ</span>
-                </button>
-                <button
-                  type="button"
-                  class="rounded-lg border border-slate-700 bg-slate-900/50 px-3 py-2 text-left text-xs hover:border-sky-500"
-                  data-symbol="600036.SS"
-                >
-                  招商银行<br /><span class="text-slate-400">600036.SS</span>
-                </button>
-                <button
-                  type="button"
-                  class="rounded-lg border border-slate-700 bg-slate-900/50 px-3 py-2 text-left text-xs hover:border-sky-500"
-                  data-symbol="002594.SZ"
-                >
-                  比亚迪<br /><span class="text-slate-400">002594.SZ</span>
-                </button>
-              </div>
-            </div>
-
-            <button
-              id="runBtn"
-              type="button"
-              class="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-2 text-sm font-semibold text-white hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <span id="runBtnIcon" class="hidden">
-                <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                  <path
-                    class="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                  ></path>
-                </svg>
-              </span>
-              <span id="runBtnText">开始回测</span>
-            </button>
+    <div class="grid xl:grid-cols-[340px_minmax(0,1fr)] gap-6">
+      <div class="space-y-4">
+        <div class="bg-slate-800 rounded-xl p-4 border border-slate-700 space-y-3">
+          <div>
+            <label class="text-xs text-slate-400">股票代码</label>
+            <input id="symbol" value="600519" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
           </div>
+
+          <div>
+            <label class="text-xs text-slate-400">策略</label>
+            <select id="strategy" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+              <option value="ma">双均线</option>
+              <option value="rsi">RSI</option>
+              <option value="macd">MACD</option>
+              <option value="breakout">突破策略</option>
+              <option value="bollinger">布林带</option>
+              <option value="volume_divergence">量价背离</option>
+              <option value="pe_roe">PE/ROE选股</option>
+              <option value="news_sentiment">新闻情感</option>
+              <option value="pair_trading">配对交易</option>
+              <option value="macro_factor">宏观因子</option>
+            </select>
+            <div class="mt-2 rounded-xl border border-sky-900/60 bg-sky-950/30 p-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-slate-400">当前策略</span>
+                <span id="strategyBadge" class="rounded-full bg-sky-500/20 px-2 py-1 text-xs text-sky-300">双均线</span>
+              </div>
+              <div id="strategyHint" class="text-xs text-slate-300 mt-2"></div>
+              <div id="strategyPreset" class="text-xs text-slate-500 mt-1"></div>
+            </div>
+          </div>
+
+          <div class="flex gap-4 text-sm">
+            <label><input id="dataModeOnline" type="radio" name="dataMode" checked> 在线拉取</label>
+            <label><input id="dataModeCsv" type="radio" name="dataMode"> 本地CSV</label>
+          </div>
+
+          <div id="csvBox" class="hidden">
+            <input id="csvFile" type="file" accept=".csv,text/csv" class="w-full text-sm">
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs text-slate-400">开始</label>
+              <input id="startDate" type="date" value="2020-01-01" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+            </div>
+            <div>
+              <label class="text-xs text-slate-400">结束</label>
+              <input id="endDate" type="date" value="2024-12-31" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+            </div>
+          </div>
+
+          <div id="maParams" class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs text-slate-400">短期均线</label>
+              <input id="shortWindow" type="number" value="5" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+            </div>
+            <div>
+              <label class="text-xs text-slate-400">长期均线</label>
+              <input id="longWindow" type="number" value="20" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+            </div>
+          </div>
+
+          <div id="rsiParams" class="hidden space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs text-slate-400">RSI周期</label>
+                <input id="rsiPeriod" type="number" value="14" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+              </div>
+              <div>
+                <label class="text-xs text-slate-400">超卖</label>
+                <input id="oversold" type="number" value="30" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+              </div>
+            </div>
+            <div>
+              <label class="text-xs text-slate-400">超买</label>
+              <input id="overbought" type="number" value="70" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+            </div>
+          </div>
+
+          <div id="macdParams" class="hidden grid grid-cols-3 gap-3">
+            <div>
+              <label class="text-xs text-slate-400">快线</label>
+              <input id="fastPeriod" type="number" value="12" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+            </div>
+            <div>
+              <label class="text-xs text-slate-400">慢线</label>
+              <input id="slowPeriod" type="number" value="26" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+            </div>
+            <div>
+              <label class="text-xs text-slate-400">信号线</label>
+              <input id="signalPeriod" type="number" value="9" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+            </div>
+          </div>
+
+          <div id="breakoutParams" class="hidden grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs text-slate-400">突破周期</label>
+              <input id="breakoutWindow" type="number" value="20" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+            </div>
+            <div>
+              <label class="text-xs text-slate-400">止损周期</label>
+              <input id="stopWindow" type="number" value="10" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+            </div>
+          </div>
+
+          <div id="bollingerParams" class="hidden grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs text-slate-400">布林带周期</label>
+              <input id="bollingerWindow" type="number" value="20" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+            </div>
+            <div>
+              <label class="text-xs text-slate-400">标准差倍数</label>
+              <input id="bollingerStdMult" type="number" step="0.1" value="2.0" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+            </div>
+          </div>
+
+          <div id="divergenceParams" class="hidden space-y-3">
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="text-xs text-slate-400">观察周期</label>
+                <input id="divergenceWindow" type="number" value="5" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+              </div>
+              <div>
+                <label class="text-xs text-slate-400">最小涨跌幅</label>
+                <input id="minPriceChange" type="number" step="0.01" value="0.01" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+              </div>
+              <div>
+                <label class="text-xs text-slate-400">最小量变化</label>
+                <input id="minVolumeChange" type="number" step="0.01" value="0.05" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+              </div>
+            </div>
+          </div>
+
+          <div id="peRoeParams" class="hidden space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs text-slate-400">当前PE</label>
+                <input id="peValue" type="number" step="0.01" value="15" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+              </div>
+              <div>
+                <label class="text-xs text-slate-400">当前ROE</label>
+                <input id="roeValue" type="number" step="0.01" value="0.15" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs text-slate-400">PE阈值（上限）</label>
+                <input id="peThreshold" type="number" step="0.01" value="25" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+              </div>
+              <div>
+                <label class="text-xs text-slate-400">ROE阈值（下限）</label>
+                <input id="roeThreshold" type="number" step="0.01" value="0.10" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+              </div>
+            </div>
+          </div>
+
+          <div id="newsParams" class="hidden space-y-3">
+            <div>
+              <label class="text-xs text-slate-400">情感分数序列（逗号分隔，长度需与K线条数一致）</label>
+              <textarea id="sentimentScores" rows="3" placeholder="例如：0.1,0.2,-0.1,0.35..." class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700"></textarea>
+              <div class="mt-2 flex items-center gap-2">
+                <button id="genSentimentTemplateBtn" type="button" class="px-3 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs">生成等长模板</button>
+                <span id="sentimentTemplateInfo" class="text-xs text-slate-500"></span>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs text-slate-400">正向阈值</label>
+                <input id="sentimentPositiveThreshold" type="number" step="0.01" value="0.20" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+              </div>
+              <div>
+                <label class="text-xs text-slate-400">负向阈值</label>
+                <input id="sentimentNegativeThreshold" type="number" step="0.01" value="-0.20" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+              </div>
+            </div>
+          </div>
+
+          <div id="pairParams" class="hidden space-y-3">
+            <div>
+              <label class="text-xs text-slate-400">配对股票代码（在线模式可选，留空则使用下方价序列）</label>
+              <input id="pairSymbol" value="000001" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+            </div>
+            <div>
+              <label class="text-xs text-slate-400">配对收盘价序列（逗号分隔，可用于CSV模式）</label>
+              <textarea id="pairSecondaryClosePrices" rows="2" placeholder="例如：10.1,10.3,10.2..." class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700"></textarea>
+              <div class="mt-2 flex items-center gap-2">
+                <button id="genPairTemplateBtn" type="button" class="px-3 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs">生成配对模板</button>
+                <span id="pairTemplateInfo" class="text-xs text-slate-500"></span>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="text-xs text-slate-400">回归窗口</label>
+                <input id="pairWindow" type="number" value="20" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+              </div>
+              <div>
+                <label class="text-xs text-slate-400">开仓Z阈值</label>
+                <input id="pairEntryZ" type="number" step="0.1" value="2.0" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+              </div>
+              <div>
+                <label class="text-xs text-slate-400">平仓Z阈值</label>
+                <input id="pairExitZ" type="number" step="0.1" value="0.5" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+              </div>
+            </div>
+          </div>
+
+          <div id="macroParams" class="hidden space-y-3">
+            <div>
+              <label class="text-xs text-slate-400">利率序列（逗号分隔）</label>
+              <textarea id="macroInterestRates" rows="2" placeholder="例如：2.5,2.45,2.4..." class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700"></textarea>
+            </div>
+            <div>
+              <label class="text-xs text-slate-400">汇率序列（逗号分隔）</label>
+              <textarea id="macroExchangeRates" rows="2" placeholder="例如：7.10,7.12,7.08..." class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700"></textarea>
+              <div class="mt-2 flex items-center gap-2">
+                <button id="genMacroTemplateBtn" type="button" class="px-3 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs">生成宏观模板</button>
+                <span id="macroTemplateInfo" class="text-xs text-slate-500"></span>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="text-xs text-slate-400">信号窗口</label>
+                <input id="macroSignalWindow" type="number" value="10" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+              </div>
+              <div>
+                <label class="text-xs text-slate-400">做多阈值</label>
+                <input id="macroLongThreshold" type="number" step="0.0001" value="0.001" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+              </div>
+              <div>
+                <label class="text-xs text-slate-400">做空阈值</label>
+                <input id="macroShortThreshold" type="number" step="0.0001" value="-0.001" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs text-slate-400">初始资金</label>
+            <input id="initialCapital" type="number" value="100000" class="w-full mt-1 px-3 py-2 rounded bg-slate-900 border border-slate-700">
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button type="button" class="px-3 py-2 bg-slate-900 rounded border border-slate-700" data-symbol="600519">贵州茅台</button>
+            <button type="button" class="px-3 py-2 bg-slate-900 rounded border border-slate-700" data-symbol="300750">宁德时代</button>
+            <button type="button" class="px-3 py-2 bg-slate-900 rounded border border-slate-700" data-symbol="600036">招商银行</button>
+            <button type="button" class="px-3 py-2 bg-slate-900 rounded border border-slate-700" data-symbol="002594">比亚迪</button>
+          </div>
+
+          <button id="runBtn" class="w-full py-2 rounded bg-sky-600 font-semibold">开始回测</button>
         </div>
+
+        <section class="bg-slate-800 border border-slate-700 rounded-xl p-4">
+          <div class="text-sm font-semibold mb-2">参数说明</div>
+          <div id="paramHelp" class="text-sm text-slate-300 leading-6"></div>
+        </section>
       </div>
 
-      <div class="min-w-0 flex-1 space-y-6">
-        <div id="errorBox" class="hidden rounded-xl border border-red-700 bg-red-900/30 px-4 py-3 text-sm text-red-200"></div>
+      <main class="min-w-0 space-y-4">
+        <div id="errorBox" class="hidden p-3 rounded border border-red-700 bg-red-900/30 text-red-200 text-sm"></div>
 
-        <div class="flex items-center justify-between">
-          <div class="text-sm font-semibold text-slate-200">回测结果</div>
-          <div class="text-xs text-slate-400">完成时间：<span id="lastUpdated">--</span></div>
-        </div>
-
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <div class="rounded-xl border border-slate-700 bg-slate-800/60 p-4">
+        <div class="grid md:grid-cols-4 gap-4">
+          <div class="bg-slate-800 border border-slate-700 rounded-xl p-4">
             <div class="text-xs text-slate-400">总收益率</div>
-            <div id="statTotalReturn" class="mt-2 text-2xl font-semibold">--</div>
+            <div id="statTotalReturn" class="text-2xl mt-2">--</div>
           </div>
-          <div class="rounded-xl border border-slate-700 bg-slate-800/60 p-4">
+          <div class="bg-slate-800 border border-slate-700 rounded-xl p-4">
             <div class="text-xs text-slate-400">年化收益率</div>
-            <div id="statAnnualReturn" class="mt-2 text-2xl font-semibold">--</div>
+            <div id="statAnnualReturn" class="text-2xl mt-2">--</div>
           </div>
-          <div class="rounded-xl border border-slate-700 bg-slate-800/60 p-4">
+          <div class="bg-slate-800 border border-slate-700 rounded-xl p-4">
             <div class="text-xs text-slate-400">最大回撤</div>
-            <div id="statMaxDrawdown" class="mt-2 text-2xl font-semibold text-red-400">--</div>
+            <div id="statMaxDrawdown" class="text-2xl mt-2">--</div>
           </div>
-          <div class="rounded-xl border border-slate-700 bg-slate-800/60 p-4">
+          <div class="bg-slate-800 border border-slate-700 rounded-xl p-4">
             <div class="text-xs text-slate-400">夏普比率</div>
-            <div id="statSharpe" class="mt-2 text-2xl font-semibold">--</div>
+            <div id="statSharpe" class="text-2xl mt-2">--</div>
           </div>
         </div>
 
-        <div class="rounded-xl border border-slate-700 bg-slate-800/60 p-4">
-          <div class="mb-3 text-sm font-semibold text-slate-200">策略净值曲线对比</div>
-          <div id="chart" class="h-[400px] w-full"></div>
+        <div class="bg-slate-800 border border-slate-700 rounded-xl p-4">
+          <div class="mb-3">净值曲线</div>
+          <div id="chart" class="h-96"></div>
         </div>
 
-        <div class="rounded-xl border border-slate-700 bg-slate-800/60 p-4">
-          <div class="mb-3 text-sm font-semibold text-slate-200">交易记录</div>
-          <div class="max-h-[520px] overflow-y-auto rounded-lg border border-slate-700">
-            <table class="w-full text-left text-sm">
-              <thead class="sticky top-0 bg-slate-900/90 text-xs text-slate-300 backdrop-blur">
-                <tr>
-                  <th class="px-3 py-2">序号</th>
-                  <th class="px-3 py-2">日期</th>
-                  <th class="px-3 py-2">操作</th>
-                  <th class="px-3 py-2">成交价</th>
-                  <th class="px-3 py-2">股数</th>
-                  <th class="px-3 py-2">成交额</th>
+        <div class="bg-slate-800 border border-slate-700 rounded-xl p-4">
+          <div class="mb-3">交易记录 <span id="lastUpdated" class="text-xs text-slate-400"></span></div>
+          <div class="overflow-auto max-h-[520px]">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="text-slate-400">
+                  <th class="text-left">日期</th>
+                  <th class="text-left">操作</th>
+                  <th class="text-left">价格</th>
+                  <th class="text-left">股数</th>
+                  <th class="text-left">成交额</th>
                 </tr>
               </thead>
-              <tbody id="tradesBody" class="divide-y divide-slate-700"></tbody>
+              <tbody id="tradesBody"></tbody>
             </table>
           </div>
         </div>
-      </div>
+      </main>
     </div>
+  </div>
 
-    <script>
-      const els = {
-        nowTime: document.getElementById("nowTime"),
-        symbol: document.getElementById("symbol"),
-        startDate: document.getElementById("startDate"),
-        endDate: document.getElementById("endDate"),
-        shortWindow: document.getElementById("shortWindow"),
-        longWindow: document.getElementById("longWindow"),
-        initialCapital: document.getElementById("initialCapital"),
-        runBtn: document.getElementById("runBtn"),
-        runBtnIcon: document.getElementById("runBtnIcon"),
-        runBtnText: document.getElementById("runBtnText"),
-        errorBox: document.getElementById("errorBox"),
-        lastUpdated: document.getElementById("lastUpdated"),
-        statTotalReturn: document.getElementById("statTotalReturn"),
-        statAnnualReturn: document.getElementById("statAnnualReturn"),
-        statMaxDrawdown: document.getElementById("statMaxDrawdown"),
-        statSharpe: document.getElementById("statSharpe"),
-        tradesBody: document.getElementById("tradesBody"),
-        chart: document.getElementById("chart"),
+  <script>
+    const CFG = {
+      ma: {
+        name: "双均线",
+        hint: "短期均线上穿长期均线买入，下穿卖出。",
+        preset: "推荐：5 / 20 或 10 / 30",
+        help: "短期均线越小越灵敏，长期均线越大越稳定，适合入门。",
+      },
+      rsi: {
+        name: "RSI",
+        hint: "RSI从超卖区回升买入，从超买区回落卖出。",
+        preset: "推荐：14 / 30 / 70",
+        help: "更适合震荡环境。30/70 是最常见的超卖和超买阈值。",
+      },
+      macd: {
+        name: "MACD",
+        hint: "MACD金叉买入，死叉卖出。",
+        preset: "推荐：12 / 26 / 9",
+        help: "MACD适合做趋势确认，快线反应快，慢线更稳定。",
+      },
+      breakout: {
+        name: "突破策略",
+        hint: "突破近期高点买入，跌破止损低点卖出。",
+        preset: "推荐：20 / 10",
+        help: "适合抓趋势启动，震荡时可能反复试错。",
+      },
+      bollinger: {
+        name: "布林带",
+        hint: "价格向上突破上轨买入，向下跌破下轨卖出。",
+        preset: "推荐：20 / 2.0",
+        help: "布林带能反映波动区间，趋势行情中突破信号更有效。",
+      },
+      volume_divergence: {
+        name: "量价背离",
+        hint: "价跌量增买入，价涨量缩卖出。",
+        preset: "推荐：5 / 0.01 / 0.05",
+        help: "通过价格与成交量方向不一致识别潜在反转信号。",
+      },
+      pe_roe: {
+        name: "PE/ROE选股",
+        hint: "低PE且高ROE通过过滤后买入并持有。",
+        preset: "推荐：PE<=25，ROE>=0.10",
+        help: "用于基本面选股过滤；在单标的回测中体现为通过过滤后建仓持有。",
+      },
+      news_sentiment: {
+        name: "新闻情感",
+        hint: "情感分数上穿正阈值买入，下破负阈值卖出。",
+        preset: "推荐：正阈值0.20，负阈值-0.20",
+        help: "当前为接口框架，需手动输入与日期对齐的情感分数序列。",
+      },
+      pair_trading: {
+        name: "配对交易",
+        hint: "两只股票价差偏离均值时反向开仓，回归时平仓。",
+        preset: "推荐：窗口20，开仓Z=2.0，平仓Z=0.5",
+        help: "在线模式可填写配对股票代码自动拉取；CSV模式可手工输入配对收盘价序列。",
+      },
+      macro_factor: {
+        name: "宏观因子",
+        hint: "利率/汇率信号驱动多空状态切换。",
+        preset: "推荐：窗口10，做多0.001，做空-0.001",
+        help: "输入与K线等长的利率和汇率序列，策略会根据合成信号在多空之间切换。",
+      },
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const E = {
+      nowTime: $("nowTime"),
+      symbol: $("symbol"),
+      strategy: $("strategy"),
+      strategyHint: $("strategyHint"),
+      strategyBadge: $("strategyBadge"),
+      strategyPreset: $("strategyPreset"),
+      paramHelp: $("paramHelp"),
+      dataModeOnline: $("dataModeOnline"),
+      dataModeCsv: $("dataModeCsv"),
+      csvBox: $("csvBox"),
+      csvFile: $("csvFile"),
+      startDate: $("startDate"),
+      endDate: $("endDate"),
+      maParams: $("maParams"),
+      rsiParams: $("rsiParams"),
+      macdParams: $("macdParams"),
+      breakoutParams: $("breakoutParams"),
+      bollingerParams: $("bollingerParams"),
+      divergenceParams: $("divergenceParams"),
+      peRoeParams: $("peRoeParams"),
+      newsParams: $("newsParams"),
+      pairParams: $("pairParams"),
+      macroParams: $("macroParams"),
+      shortWindow: $("shortWindow"),
+      longWindow: $("longWindow"),
+      rsiPeriod: $("rsiPeriod"),
+      oversold: $("oversold"),
+      overbought: $("overbought"),
+      fastPeriod: $("fastPeriod"),
+      slowPeriod: $("slowPeriod"),
+      signalPeriod: $("signalPeriod"),
+      breakoutWindow: $("breakoutWindow"),
+      stopWindow: $("stopWindow"),
+      bollingerWindow: $("bollingerWindow"),
+      bollingerStdMult: $("bollingerStdMult"),
+      divergenceWindow: $("divergenceWindow"),
+      minPriceChange: $("minPriceChange"),
+      minVolumeChange: $("minVolumeChange"),
+      peValue: $("peValue"),
+      roeValue: $("roeValue"),
+      peThreshold: $("peThreshold"),
+      roeThreshold: $("roeThreshold"),
+      sentimentScores: $("sentimentScores"),
+      genSentimentTemplateBtn: $("genSentimentTemplateBtn"),
+      sentimentTemplateInfo: $("sentimentTemplateInfo"),
+      sentimentPositiveThreshold: $("sentimentPositiveThreshold"),
+      sentimentNegativeThreshold: $("sentimentNegativeThreshold"),
+      pairSymbol: $("pairSymbol"),
+      pairSecondaryClosePrices: $("pairSecondaryClosePrices"),
+      genPairTemplateBtn: $("genPairTemplateBtn"),
+      pairTemplateInfo: $("pairTemplateInfo"),
+      pairWindow: $("pairWindow"),
+      pairEntryZ: $("pairEntryZ"),
+      pairExitZ: $("pairExitZ"),
+      macroInterestRates: $("macroInterestRates"),
+      macroExchangeRates: $("macroExchangeRates"),
+      genMacroTemplateBtn: $("genMacroTemplateBtn"),
+      macroTemplateInfo: $("macroTemplateInfo"),
+      macroSignalWindow: $("macroSignalWindow"),
+      macroLongThreshold: $("macroLongThreshold"),
+      macroShortThreshold: $("macroShortThreshold"),
+      initialCapital: $("initialCapital"),
+      runBtn: $("runBtn"),
+      errorBox: $("errorBox"),
+      statTotalReturn: $("statTotalReturn"),
+      statAnnualReturn: $("statAnnualReturn"),
+      statMaxDrawdown: $("statMaxDrawdown"),
+      statSharpe: $("statSharpe"),
+      tradesBody: $("tradesBody"),
+      lastUpdated: $("lastUpdated"),
+    };
+
+    const NF = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 2 });
+    const IF = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 0 });
+    const chart = echarts.init($("chart"));
+
+    function now() {
+      const d = new Date();
+      E.nowTime.textContent = d.toLocaleString("zh-CN", { hour12: false });
+    }
+
+    function sync() {
+      const s = E.strategy.value;
+      const c = CFG[s] || {
+        name: s,
+        hint: "该策略参数由后端定义。",
+        preset: "",
+        help: "该策略参数由后端定义。",
+      };
+      E.strategyHint.textContent = c.hint;
+      E.strategyBadge.textContent = c.name;
+      E.strategyPreset.textContent = c.preset;
+      E.paramHelp.textContent = c.help;
+
+      E.maParams.classList.toggle("hidden", s !== "ma");
+      E.rsiParams.classList.toggle("hidden", s !== "rsi");
+      E.macdParams.classList.toggle("hidden", s !== "macd");
+      E.breakoutParams.classList.toggle("hidden", s !== "breakout");
+      E.bollingerParams.classList.toggle("hidden", s !== "bollinger");
+      E.divergenceParams.classList.toggle("hidden", s !== "volume_divergence");
+      E.peRoeParams.classList.toggle("hidden", s !== "pe_roe");
+      E.newsParams.classList.toggle("hidden", s !== "news_sentiment");
+      E.pairParams.classList.toggle("hidden", s !== "pair_trading");
+      E.macroParams.classList.toggle("hidden", s !== "macro_factor");
+    }
+
+    async function loadStrategyOptions() {
+      try {
+        const resp = await fetch("/api/strategies");
+        if (!resp.ok) return;
+        const data = await resp.json();
+        const strategies = Array.isArray(data.strategies) ? data.strategies : [];
+        if (strategies.length === 0) return;
+
+        const previousValue = E.strategy.value;
+        E.strategy.innerHTML = strategies
+          .map((item) => `<option value="${item.key}">${item.name}</option>`)
+          .join("");
+
+        for (const item of strategies) {
+          if (!CFG[item.key]) {
+            CFG[item.key] = {
+              name: item.name,
+              hint: item.description || "",
+              preset: "",
+              help: item.description || "",
+            };
+          } else {
+            CFG[item.key].name = item.name || CFG[item.key].name;
+            if (!CFG[item.key].hint) CFG[item.key].hint = item.description || "";
+            if (!CFG[item.key].help) CFG[item.key].help = item.description || "";
+          }
+        }
+
+        const defaultStrategy = String(data.default_strategy || "");
+        const strategyKeys = new Set(strategies.map((item) => item.key));
+        if (strategyKeys.has(previousValue)) {
+          E.strategy.value = previousValue;
+        } else if (strategyKeys.has(defaultStrategy)) {
+          E.strategy.value = defaultStrategy;
+        } else {
+          E.strategy.value = strategies[0].key;
+        }
+      } catch (_e) {
+        // Keep static options as fallback when strategy metadata API is unavailable.
+      }
+    }
+
+    function err(m) {
+      E.errorBox.textContent = m;
+      E.errorBox.classList.remove("hidden");
+    }
+
+    function clearErr() {
+      E.errorBox.classList.add("hidden");
+      E.errorBox.textContent = "";
+    }
+
+    async function generateSentimentTemplate() {
+      clearErr();
+      try {
+        const startDate = E.startDate.value;
+        const endDate = E.endDate.value;
+        if (!startDate || !endDate) throw Error("请先填写开始和结束日期");
+        if (startDate > endDate) throw Error("开始日期不能晚于结束日期");
+
+        let payload = {
+          start_date: startDate,
+          end_date: endDate,
+        };
+
+        if (E.dataModeCsv.checked) {
+          const f = E.csvFile.files && E.csvFile.files[0];
+          if (!f) throw Error("CSV模式下请先选择CSV文件");
+          payload = { ...payload, csv_text: await fileText(f) };
+        } else {
+          const symbol = E.symbol.value.trim();
+          if (!symbol) throw Error("在线模式下请先输入股票代码");
+          payload = { ...payload, symbol };
+        }
+
+        const resp = await fetch("/api/sentiment_template", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = (resp.headers.get("content-type") || "").includes("application/json")
+          ? await resp.json()
+          : { detail: await resp.text() };
+
+        if (!resp.ok) throw Error(data.detail || "生成模板失败");
+
+        E.sentimentScores.value = (data.sentiment_scores || []).join(",");
+        E.sentimentTemplateInfo.textContent = `已生成 ${data.sentiment_scores?.length || 0} 个分数`;
+      } catch (e) {
+        err(e.message || String(e));
+      }
+    }
+
+    async function generateStrategyTemplates() {
+      clearErr();
+      try {
+        const startDate = E.startDate.value;
+        const endDate = E.endDate.value;
+        if (!startDate || !endDate) throw Error("请先填写开始和结束日期");
+        if (startDate > endDate) throw Error("开始日期不能晚于结束日期");
+
+        let payload = {
+          start_date: startDate,
+          end_date: endDate,
+          pair_symbol: E.pairSymbol.value.trim(),
+        };
+
+        if (E.dataModeCsv.checked) {
+          const f = E.csvFile.files && E.csvFile.files[0];
+          if (!f) throw Error("CSV模式下请先选择CSV文件");
+          payload = { ...payload, csv_text: await fileText(f) };
+        } else {
+          const symbol = E.symbol.value.trim();
+          if (!symbol) throw Error("在线模式下请先输入股票代码");
+          payload = { ...payload, symbol };
+        }
+
+        const resp = await fetch("/api/strategy_templates", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = (resp.headers.get("content-type") || "").includes("application/json")
+          ? await resp.json()
+          : { detail: await resp.text() };
+
+        if (!resp.ok) throw Error(data.detail || "生成模板失败");
+
+        E.pairSecondaryClosePrices.value = (data.pair_secondary_close_prices || []).join(",");
+        E.macroInterestRates.value = (data.macro_interest_rates || []).join(",");
+        E.macroExchangeRates.value = (data.macro_exchange_rates || []).join(",");
+
+        const n = data.dates?.length || 0;
+        E.pairTemplateInfo.textContent = `已生成 ${n} 个配对价格`;
+        E.macroTemplateInfo.textContent = `已生成 ${n} 组宏观因子`;
+      } catch (e) {
+        err(e.message || String(e));
+      }
+    }
+
+    function getParams() {
+      const p = {
+        strategy: E.strategy.value,
+        start_date: E.startDate.value,
+        end_date: E.endDate.value,
+        initial_capital: +E.initialCapital.value,
+        short_window: +E.shortWindow.value,
+        long_window: +E.longWindow.value,
+        rsi_period: +E.rsiPeriod.value,
+        oversold: +E.oversold.value,
+        overbought: +E.overbought.value,
+        fast_period: +E.fastPeriod.value,
+        slow_period: +E.slowPeriod.value,
+        signal_period: +E.signalPeriod.value,
+        breakout_window: +E.breakoutWindow.value,
+        stop_window: +E.stopWindow.value,
+        bollinger_window: +E.bollingerWindow.value,
+        bollinger_std_mult: +E.bollingerStdMult.value,
+        divergence_window: +E.divergenceWindow.value,
+        min_price_change: +E.minPriceChange.value,
+        min_volume_change: +E.minVolumeChange.value,
+        pe_value: +E.peValue.value,
+        roe_value: +E.roeValue.value,
+        pe_threshold: +E.peThreshold.value,
+        roe_threshold: +E.roeThreshold.value,
+        sentiment_scores: E.sentimentScores.value,
+        sentiment_positive_threshold: +E.sentimentPositiveThreshold.value,
+        sentiment_negative_threshold: +E.sentimentNegativeThreshold.value,
+        pair_symbol: E.pairSymbol.value.trim(),
+        pair_secondary_close_prices: E.pairSecondaryClosePrices.value,
+        pair_window: +E.pairWindow.value,
+        pair_entry_z: +E.pairEntryZ.value,
+        pair_exit_z: +E.pairExitZ.value,
+        macro_interest_rates: E.macroInterestRates.value,
+        macro_exchange_rates: E.macroExchangeRates.value,
+        macro_signal_window: +E.macroSignalWindow.value,
+        macro_long_threshold: +E.macroLongThreshold.value,
+        macro_short_threshold: +E.macroShortThreshold.value,
       };
 
-      const numFmt = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 2 });
-      const intFmt = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 0 });
+      const parseSeries = (text) =>
+        String(text || "")
+          .split(",")
+          .map((v) => v.trim())
+          .filter((v) => v.length > 0)
+          .map((v) => Number(v));
 
-      function pad2(n) {
-        return String(n).padStart(2, "0");
+      p.sentiment_scores = parseSeries(p.sentiment_scores);
+      p.pair_secondary_close_prices = parseSeries(p.pair_secondary_close_prices);
+      p.macro_interest_rates = parseSeries(p.macro_interest_rates);
+      p.macro_exchange_rates = parseSeries(p.macro_exchange_rates);
+
+      if (!p.start_date || !p.end_date) throw Error("请输入开始和结束日期");
+      if (p.start_date > p.end_date) throw Error("开始日期不能晚于结束日期");
+      if (!(p.initial_capital > 0)) throw Error("初始资金必须为正数");
+
+      if (p.strategy === "ma" && p.short_window >= p.long_window) {
+        throw Error("短期均线必须小于长期均线");
+      }
+      if (p.strategy === "rsi" && p.oversold >= p.overbought) {
+        throw Error("超卖阈值必须小于超买阈值");
+      }
+      if (p.strategy === "macd" && p.fast_period >= p.slow_period) {
+        throw Error("快线必须小于慢线");
+      }
+      if (p.strategy === "bollinger") {
+        if (p.bollinger_window < 5) throw Error("布林带周期不能小于 5");
+        if (!(p.bollinger_std_mult > 0.1)) throw Error("标准差倍数必须大于 0.1");
+      }
+      if (p.strategy === "volume_divergence") {
+        if (p.divergence_window < 2) throw Error("量价背离观察周期不能小于 2");
+        if (!(p.min_price_change > 0)) throw Error("最小涨跌幅必须为正数");
+        if (!(p.min_volume_change > 0)) throw Error("最小量变化必须为正数");
+      }
+      if (p.strategy === "pe_roe") {
+        if (!(p.pe_value > 0)) throw Error("PE 必须为正数");
+        if (!(p.pe_threshold > 0)) throw Error("PE 阈值必须为正数");
+      }
+      if (p.strategy === "news_sentiment") {
+        if (!Array.isArray(p.sentiment_scores) || p.sentiment_scores.length === 0) {
+          throw Error("请输入情感分数序列");
+        }
+        if (p.sentiment_scores.some((v) => !Number.isFinite(v))) {
+          throw Error("情感分数序列中包含非法数值");
+        }
+        if (!(p.sentiment_positive_threshold > p.sentiment_negative_threshold)) {
+          throw Error("正向阈值必须大于负向阈值");
+        }
+      }
+      if (p.strategy === "pair_trading") {
+        if (p.pair_window < 5) throw Error("配对交易窗口不能小于 5");
+        if (!(p.pair_entry_z > 0)) throw Error("开仓Z阈值必须为正数");
+        if (!(p.pair_exit_z >= 0 && p.pair_exit_z < p.pair_entry_z)) {
+          throw Error("平仓Z阈值需在 0 到开仓阈值之间");
+        }
+        if (E.dataModeCsv.checked && p.pair_secondary_close_prices.length === 0) {
+          throw Error("CSV模式下请提供配对收盘价序列");
+        }
+        if (!E.dataModeCsv.checked && !p.pair_symbol && p.pair_secondary_close_prices.length === 0) {
+          throw Error("请填写配对股票代码或配对收盘价序列");
+        }
+        if (p.pair_secondary_close_prices.some((v) => !Number.isFinite(v))) {
+          throw Error("配对收盘价序列中包含非法数值");
+        }
+      }
+      if (p.strategy === "macro_factor") {
+        if (p.macro_signal_window < 2) throw Error("宏观信号窗口不能小于 2");
+        if (!(p.macro_long_threshold > p.macro_short_threshold)) {
+          throw Error("做多阈值必须大于做空阈值");
+        }
+        if (p.macro_interest_rates.length === 0 || p.macro_exchange_rates.length === 0) {
+          throw Error("请填写利率与汇率序列");
+        }
+        if (p.macro_interest_rates.some((v) => !Number.isFinite(v)) || p.macro_exchange_rates.some((v) => !Number.isFinite(v))) {
+          throw Error("宏观因子序列中包含非法数值");
+        }
       }
 
-      function formatDateTime(dt) {
-        const y = dt.getFullYear();
-        const m = pad2(dt.getMonth() + 1);
-        const d = pad2(dt.getDate());
-        const hh = pad2(dt.getHours());
-        const mm = pad2(dt.getMinutes());
-        const ss = pad2(dt.getSeconds());
-        return `${y}-${m}-${d} ${hh}:${mm}:${ss}`;
+      if (E.dataModeCsv.checked) {
+        const f = E.csvFile.files && E.csvFile.files[0];
+        if (!f) throw Error("请选择CSV文件");
+        return { ...p, mode: "csv", file: f };
       }
 
-      function setNowTime() {
-        els.nowTime.textContent = formatDateTime(new Date());
-      }
+      if (!E.symbol.value.trim()) throw Error("请输入股票代码");
+      return { ...p, mode: "online", symbol: E.symbol.value.trim() };
+    }
 
-      function showError(msg) {
-        els.errorBox.textContent = msg;
-        els.errorBox.classList.remove("hidden");
-      }
+    async function fileText(f) {
+      return await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(Error("读取CSV失败"));
+        reader.readAsText(f);
+      });
+    }
 
-      function hideError() {
-        els.errorBox.classList.add("hidden");
-        els.errorBox.textContent = "";
-      }
+    function stat(id, v, suffix = "") {
+      const el = $(id);
+      el.textContent = `${v >= 0 && suffix === "%" ? "+" : ""}${NF.format(v)}${suffix}`;
+      el.className = "text-2xl mt-2 " + (v > 0 ? "text-green-400" : v < 0 ? "text-red-400" : "");
+    }
 
-      function setLoading(loading) {
-        const inputs = [
-          els.symbol,
-          els.startDate,
-          els.endDate,
-          els.shortWindow,
-          els.longWindow,
-          els.initialCapital,
-          ...document.querySelectorAll("button[data-symbol]"),
-        ];
-        inputs.forEach((el) => (el.disabled = loading));
-        els.runBtn.disabled = loading;
-        els.runBtnIcon.classList.toggle("hidden", !loading);
-        els.runBtnText.textContent = loading ? "⏳ 计算中..." : "开始回测";
-      }
+    function draw(data) {
+      stat("statTotalReturn", +(data.stats?.total_return || 0), "%");
+      stat("statAnnualReturn", +(data.stats?.annual_return || 0), "%");
+      stat("statMaxDrawdown", +(data.stats?.max_drawdown || 0), "%");
+      $("statSharpe").textContent = NF.format(+(data.stats?.sharpe_ratio || 0));
 
-      function colorizeReturn(el, value) {
-        el.classList.remove("text-green-400", "text-red-400", "text-slate-100");
-        if (value > 0) el.classList.add("text-green-400");
-        else if (value < 0) el.classList.add("text-red-400");
-        else el.classList.add("text-slate-100");
-      }
+      E.tradesBody.innerHTML = (data.trades || [])
+        .map(
+          (t) =>
+            `<tr class="border-t border-slate-700"><td>${t.date}</td><td>${t.action}</td><td>${NF.format(+t.price || 0)}</td><td>${IF.format(+t.shares || 0)}</td><td>${NF.format(+t.value || 0)}</td></tr>`
+        )
+        .join("");
 
-      function renderStats(stats) {
-        const total = Number(stats.total_return ?? 0);
-        const annual = Number(stats.annual_return ?? 0);
-        const mdd = Number(stats.max_drawdown ?? 0);
-        const sharpe = Number(stats.sharpe_ratio ?? 0);
+      E.lastUpdated.textContent = "更新时间：" + new Date().toLocaleString("zh-CN", { hour12: false });
 
-        const totalText = `${total >= 0 ? "+" : ""}${numFmt.format(total)}%`;
-        const annualText = `${annual >= 0 ? "+" : ""}${numFmt.format(annual)}%`;
-        const mddText = `${numFmt.format(mdd)}%`;
-        const sharpeText = `${numFmt.format(sharpe)}`;
-
-        els.statTotalReturn.textContent = totalText;
-        els.statAnnualReturn.textContent = annualText;
-        els.statMaxDrawdown.textContent = mddText;
-        els.statSharpe.textContent = sharpeText;
-
-        colorizeReturn(els.statTotalReturn, total);
-        colorizeReturn(els.statAnnualReturn, annual);
-
-        els.statSharpe.classList.remove("text-green-400", "text-red-400", "text-slate-100");
-        if (sharpe > 1) els.statSharpe.classList.add("text-green-400");
-        else if (sharpe < 0) els.statSharpe.classList.add("text-red-400");
-        else els.statSharpe.classList.add("text-slate-100");
-      }
-
-      function renderTrades(trades) {
-        const rows = (trades ?? []).map((t, idx) => {
-          const action = String(t.action || "");
-          const isBuy = action === "BUY";
-          const trClass = isBuy ? "bg-emerald-900/20" : "bg-red-900/20";
-          const actionText = isBuy ? "🟢 买入" : "🔴 卖出";
-          const price = numFmt.format(Number(t.price ?? 0));
-          const shares = intFmt.format(Number(t.shares ?? 0));
-          const value = `${numFmt.format(Number(t.value ?? 0))} 元`;
-          const date = String(t.date ?? "");
-          return `
-            <tr class="${trClass}">
-              <td class="px-3 py-2 text-slate-300">${idx + 1}</td>
-              <td class="px-3 py-2">${date}</td>
-              <td class="px-3 py-2 font-semibold">${actionText}</td>
-              <td class="px-3 py-2">${price}</td>
-              <td class="px-3 py-2">${shares}</td>
-              <td class="px-3 py-2">${value}</td>
-            </tr>
-          `;
-        });
-        els.tradesBody.innerHTML = rows.join("");
-      }
-
-      const chart = echarts.init(els.chart);
-      window.addEventListener("resize", () => chart.resize());
-
-      function renderChart(dates, portfolioValues, benchmarkValues) {
-        const option = {
+      chart.setOption(
+        {
           backgroundColor: "transparent",
           tooltip: { trigger: "axis" },
-          legend: {
-            top: 0,
-            textStyle: { color: "#cbd5e1" },
-            data: ["策略", "基准买入持有"],
-          },
-          grid: { left: 50, right: 30, top: 50, bottom: 60 },
-          xAxis: {
-            type: "category",
-            data: dates,
-            axisLine: { lineStyle: { color: "#334155" } },
-            axisLabel: { color: "#94a3b8" },
-          },
-          yAxis: {
-            type: "value",
-            name: "净值（元）",
-            nameTextStyle: { color: "#94a3b8" },
-            axisLine: { lineStyle: { color: "#334155" } },
-            splitLine: { lineStyle: { color: "rgba(148, 163, 184, 0.12)" } },
-            axisLabel: {
-              color: "#94a3b8",
-              formatter: (v) => numFmt.format(v),
-            },
-          },
-          dataZoom: [
-            { type: "inside", xAxisIndex: 0 },
-            {
-              type: "slider",
-              xAxisIndex: 0,
-              height: 18,
-              bottom: 10,
-              borderColor: "#334155",
-              fillerColor: "rgba(56, 189, 248, 0.15)",
-              handleStyle: { color: "#38bdf8" },
-              textStyle: { color: "#94a3b8" },
-            },
-          ],
+          legend: { textStyle: { color: "#cbd5e1" }, data: ["策略", "基准买入持有"] },
+          xAxis: { type: "category", data: data.dates || [], axisLabel: { color: "#94a3b8" } },
+          yAxis: { type: "value", axisLabel: { color: "#94a3b8" } },
           series: [
-            {
-              name: "策略",
-              type: "line",
-              data: portfolioValues,
-              showSymbol: false,
-              lineStyle: { width: 2, color: "#3b82f6" },
-            },
-            {
-              name: "基准买入持有",
-              type: "line",
-              data: benchmarkValues,
-              showSymbol: false,
-              lineStyle: { width: 2, type: "dashed", color: "#94a3b8" },
-            },
+            { name: "策略", type: "line", data: data.portfolio_values || [], showSymbol: false },
+            { name: "基准买入持有", type: "line", data: data.benchmark_values || [], showSymbol: false },
           ],
-        };
-        chart.setOption(option, true);
-      }
+        },
+        true
+      );
+    }
 
-      function readParams() {
-        const symbol = els.symbol.value.trim();
-        const start_date = els.startDate.value;
-        const end_date = els.endDate.value;
-        const short_window = Number(els.shortWindow.value);
-        const long_window = Number(els.longWindow.value);
-        const initial_capital = Number(els.initialCapital.value);
+    async function run() {
+      clearErr();
+      try {
+        const p = getParams();
+        let url = "/api/backtest";
+        let body = { ...p };
 
-        if (!symbol) throw new Error("请输入股票代码。");
-        if (!start_date || !end_date) throw new Error("请输入开始日期与结束日期。");
-        if (start_date > end_date) throw new Error("日期范围错误：开始日期不能晚于结束日期。");
-        if (!Number.isFinite(short_window) || !Number.isFinite(long_window)) throw new Error("均线周期必须是数字。");
-        if (short_window >= long_window) throw new Error("短期均线必须小于长期均线。");
-        if (!Number.isFinite(initial_capital) || initial_capital <= 0) throw new Error("初始资金必须为正数。");
-
-        return { symbol, start_date, end_date, short_window, long_window, initial_capital };
-      }
-
-      async function runBacktest() {
-        hideError();
-        let payload;
-        try {
-          payload = readParams();
-        } catch (e) {
-          showError(e.message || String(e));
-          return;
+        if (p.mode === "csv") {
+          url = "/api/backtest_csv";
+          body = { ...p, csv_text: await fileText(p.file) };
+          delete body.file;
         }
+        delete body.mode;
 
-        setLoading(true);
-        try {
-          const resp = await fetch("/api/backtest", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
-          });
-
-          let data;
-          const contentType = resp.headers.get("content-type") || "";
-          if (contentType.includes("application/json")) data = await resp.json();
-          else data = { detail: await resp.text() };
-
-          if (!resp.ok) {
-            const msg = data?.detail ? String(data.detail) : "请求失败，请检查参数或网络。";
-            throw new Error(msg);
-          }
-
-          const dates = data.dates || [];
-          const pv = data.portfolio_values || [];
-          const bv = data.benchmark_values || [];
-          if (dates.length !== pv.length || dates.length !== bv.length) {
-            throw new Error("后端返回数据长度不一致：dates 与净值数组长度不匹配。");
-          }
-
-          renderStats(data.stats || {});
-          renderChart(dates, pv, bv);
-          renderTrades(data.trades || []);
-          els.lastUpdated.textContent = formatDateTime(new Date());
-        } catch (e) {
-          showError(e.message || String(e));
-        } finally {
-          setLoading(false);
-        }
-      }
-
-      document.querySelectorAll("button[data-symbol]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          els.symbol.value = btn.getAttribute("data-symbol") || "";
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
         });
-      });
 
-      els.runBtn.addEventListener("click", runBacktest);
+        const data = (resp.headers.get("content-type") || "").includes("application/json")
+          ? await resp.json()
+          : { detail: await resp.text() };
 
-      setNowTime();
-      setInterval(setNowTime, 1000);
+        if (!resp.ok) throw Error(data.detail || "请求失败");
+        draw(data);
+      } catch (e) {
+        err(e.message || String(e));
+      }
+    }
 
-      setTimeout(() => runBacktest(), 0);
-    </script>
-  </body>
+    document.querySelectorAll("[data-symbol]").forEach((b) => {
+      b.onclick = () => {
+        E.symbol.value = b.dataset.symbol;
+      };
+    });
+
+    E.strategy.onchange = sync;
+    E.dataModeOnline.onchange = () => E.csvBox.classList.add("hidden");
+    E.dataModeCsv.onchange = () => E.csvBox.classList.remove("hidden");
+    E.runBtn.onclick = run;
+    E.genSentimentTemplateBtn.onclick = generateSentimentTemplate;
+    E.genPairTemplateBtn.onclick = generateStrategyTemplates;
+    E.genMacroTemplateBtn.onclick = generateStrategyTemplates;
+    window.addEventListener("resize", () => chart.resize());
+
+    async function init() {
+      setInterval(now, 1000);
+      now();
+      await loadStrategyOptions();
+      sync();
+      run();
+    }
+
+    init();
+  </script>
+</body>
 </html>

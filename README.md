@@ -19,9 +19,50 @@
 4. 访问页面
    - http://localhost:8000
 
+## 论文速读最小系统
+这个项目里现在额外带了一个最小版论文速读脚本：输入 `PDF`，输出结构化 `Markdown` 笔记。
+
+### 第一次使用
+1. 安装依赖
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. 设置模型 Key
+   - PowerShell：
+   ```powershell
+   $env:OPENAI_API_KEY="你的API Key"
+   ```
+3. 准备论文 PDF，例如放到项目根目录或 `paper-workflow/pdfs/`
+4. 运行脚本
+   ```bash
+   python analyze_paper.py "paper-workflow/pdfs/你的论文.pdf"
+   ```
+5. 查看输出结果
+   - 默认生成到：`paper-workflow/notes/`
+
+### 可选环境变量
+- `OPENAI_API_KEY`：你的 API Key
+- `OPENAI_BASE_URL`：兼容 OpenAI 的接口地址，不填默认 `https://api.openai.com/v1`
+- `PAPER_MODEL`：模型名，不填默认 `gpt-4o-mini`
+
+### 输出内容
+脚本会自动生成一份 Markdown 笔记，包含：
+- 一句话总结
+- Problem
+- Core Idea
+- Method
+- Evidence
+- Limitation
+- Transfer
+- 是否值得精读 / 复现 / 跟踪
+
 ## 股票代码格式
-- 上交所（沪市）：`xxxxxx.SS`，例如 `600519.SS`（贵州茅台）、`601318.SS`（中国平安）
-- 深交所（深市）：`xxxxxx.SZ`，例如 `000001.SZ`（平安银行）、`300750.SZ`（宁德时代）
+- 现在支持直接输入 **6 位股票代码**，例如：`600519`、`300750`、`688256`
+- 也支持带交易所后缀格式：
+  - 上交所（沪市）：`xxxxxx.SS`，例如 `600519.SS`
+  - 深交所（深市）：`xxxxxx.SZ`，例如 `000001.SZ`、`300750.SZ`
+  - 北交所：`xxxxxx.BJ`
+- 系统会自动识别大多数 A 股代码的交易所后缀
 
 ## 后续迭代路线图
 - v1.1（近期）：增加 RSI 超买超卖策略
